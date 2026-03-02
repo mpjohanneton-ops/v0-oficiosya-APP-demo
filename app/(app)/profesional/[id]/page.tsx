@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Star, MapPin, Clock, MessageCircle, AlertTriangle, ChevronLeft, Shield } from "lucide-react"
 import Link from "next/link"
+import { formatPrice } from "@/lib/utils"
 
 const PRO = {
   id: "1", nombre: "Carlos Ramírez", oficio: "Plomero matriculado",
@@ -60,7 +61,7 @@ export default function ProfesionalPage() {
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
-          {[{label:"Trabajos",value:PRO.trabajos},{label:"Responde en",value:PRO.tiempoRespuesta},{label:"Desde",value:`$${PRO.precio.toLocaleString()}`}].map(s => (
+          {[{label:"Trabajos",value:PRO.trabajos},{label:"Responde en",value:PRO.tiempoRespuesta},{label:"Desde",value:`$${formatPrice(PRO.precio)}`}].map(s => (
             <div key={s.label} className="rounded-xl bg-secondary/50 p-2.5 text-center">
               <p className="font-bold text-foreground text-sm">{s.value}</p>
               <p className="text-[10px] text-muted-foreground mt-0.5">{s.label}</p>
@@ -105,7 +106,7 @@ export default function ProfesionalPage() {
             {PRO.servicios.map((s,i) => (
               <div key={i} className="flex items-center justify-between rounded-xl border border-border bg-card p-3.5">
                 <span className="text-sm text-foreground">{s.nombre}</span>
-                <span className="font-bold text-primary text-sm">${s.precio.toLocaleString()}</span>
+                <span className="font-bold text-primary text-sm">${formatPrice(s.precio)}</span>
               </div>
             ))}
           </div>

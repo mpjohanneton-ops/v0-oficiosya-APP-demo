@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import { ChevronLeft, Send, CheckCircle, X, Calendar } from "lucide-react"
 import Link from "next/link"
+import { formatPrice } from "@/lib/utils"
 
 interface Msg {
   id: string; sender: "me"|"pro"; type: "text"|"quote"|"system"; content: string; time: string
@@ -69,7 +70,7 @@ export default function ChatDetail() {
             ) : msg.type==="quote"&&msg.quote ? (
               <div className="max-w-[85%] rounded-2xl border border-border bg-card p-4">
                 <p className="text-xs font-semibold text-muted-foreground mb-1">💰 Presupuesto</p>
-                <p className="text-2xl font-bold text-primary mb-1">${msg.quote.monto.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-primary mb-1">${formatPrice(msg.quote.monto)}</p>
                 <p className="text-xs text-muted-foreground mb-3">{msg.quote.desc}</p>
                 {msg.quote.estado==="pendiente" && (
                   <div className="flex gap-2">

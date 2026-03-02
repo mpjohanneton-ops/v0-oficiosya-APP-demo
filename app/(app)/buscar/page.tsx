@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Search, Star, X } from "lucide-react"
 import Link from "next/link"
+import { formatPrice } from "@/lib/utils"
 
 const OFICIOS = ["Todos","Plomero","Electricista","Pintor","Gasista","Cerrajero","Albañil","Carpintero","Mecánico","Técnico PC"]
 
@@ -64,7 +65,7 @@ export default function BuscarPage() {
                     <p className="text-xs text-muted-foreground">{pro.oficio} · {pro.zona}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="font-bold text-primary text-sm">${pro.precio.toLocaleString()}</p>
+                    <p className="font-bold text-primary text-sm">${formatPrice(pro.precio)}</p>
                     <p className="text-[10px] text-muted-foreground">por hora</p>
                   </div>
                 </div>

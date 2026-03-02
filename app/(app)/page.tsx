@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { AlertTriangle, Star, ChevronRight, Zap, Shield, Clock } from "lucide-react"
+import { formatPrice } from "@/lib/utils"
 
 const CATEGORIAS = [
   { emoji: "🔧", label: "Plomero", href: "/buscar?oficio=Plomero" },
@@ -92,7 +93,7 @@ export default function HomePage() {
               </div>
               <div className="text-right flex-shrink-0">
                 <p className="text-xs text-muted-foreground">desde</p>
-                <p className="font-bold text-primary text-sm">${pro.precio.toLocaleString()}</p>
+                <p className="font-bold text-primary text-sm">${formatPrice(pro.precio)}</p>
               </div>
             </Link>
           ))}
