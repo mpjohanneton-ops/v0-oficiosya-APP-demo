@@ -2,19 +2,39 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Search, MessageCircle, AlertTriangle, User } from "lucide-react"
+import { Home, Search, MessageCircle, AlertTriangle, User, Briefcase, Shield } from "lucide-react"
 import { cn } from "@/lib/utils"
-
-const tabs = [
-  { href: "/", label: "Inicio", icon: Home },
-  { href: "/buscar", label: "Buscar", icon: Search },
-  { href: "/urgencias", label: "Urgencias", icon: AlertTriangle },
-  { href: "/chat", label: "Chat", icon: MessageCircle },
-  { href: "/perfil", label: "Perfil", icon: User },
-]
+import { useAuth } from "@/lib/auth-context"
 
 export function BottomNav() {
   const pathname = usePathname()
+  const { user } = useAuth()
+
+  const profileHref = user?.role === "profesional"
+    ? "/profesional/dashboard"
+    : user?.role === "admin"
+    ? "/admin"
+    : "/perfil"
+
+  const profileLabel = user?.role === "profesional"
+    ? "Dashboard"
+    : user?.role === "admin"
+    ? "Admin"
+    : "Perfil"
+
+  const ProfileIcon = user?.role === "profesional"
+    ? Briefcase
+    : user?.role === "admin"
+    ? Shield
+    : User
+
+  const tabs = [
+    { href: "/", label: "Inicio", icon: Home },
+    { href: "/buscar", label: "Buscar", icon: Search },
+    { href: "/urgencias", label: "Urgencias", icon: AlertTriangle },
+    { href: "/chat", label: "Chat", icon: MessageCircle },
+    { href: profileHref, label: profileLabel, icon: ProfileIcon },
+  ]
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-md">

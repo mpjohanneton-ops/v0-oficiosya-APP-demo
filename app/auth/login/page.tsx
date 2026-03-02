@@ -4,10 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Eye, EyeOff } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
+import { useAuth } from "@/lib/auth-context"
 
 export default function LoginPage() {
   const router = useRouter()
+  const { login } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPwd, setShowPwd] = useState(false)
@@ -18,20 +19,13 @@ export default function LoginPage() {
     e.preventDefault()
     setError("")
     setLoading(true)
-    try {
-      const supabase = createClient()
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) {
-        setError("Email o contraseña incorrectos")
-      } else {
-        router.push("/")
-        router.refresh()
-      }
-    } catch {
-      setError("Error de conexión. Verificá las variables de entorno en Vercel.")
-    } finally {
-      setLoading(false)
+    const result = await login(email, password)
+    if (!result.ok) {
+      setError(result.error || "Error al iniciar sesion")
+    } else {
+      router.push("/")
     }
+    setLoading(false)
   }
 
   return (
@@ -47,8 +41,19 @@ export default function LoginPage() {
 
       <div className="flex flex-1 flex-col justify-center px-4 pb-8">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-foreground">Iniciar sesión</h1>
+          <h1 className="text-2xl font-bold text-foreground">Iniciar sesion</h1>
           <p className="mt-1 text-sm text-muted-foreground">Bienvenido de vuelta</p>
+        </div>
+
+        {/* Demo credentials hint */}
+        <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-4">
+          <p className="text-xs font-semibold text-primary mb-2">Cuentas de demo:</p>
+          <div className="space-y-1 text-xs text-muted-foreground">
+            <p><span className="text-foreground font-medium">Cliente:</span> cliente@demo.com</p>
+            <p><span className="text-foreground font-medium">Profesional:</span> profesional@demo.com</p>
+            <p><span className="text-foreground font-medium">Admin:</span> admin@demo.com</p>
+            <p className="text-muted-foreground/70 mt-1">Contrasena: cualquier texto</p>
+          </div>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
@@ -64,13 +69,13 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Contraseña</label>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Contrasena</label>
             <div className="relative">
               <input
                 type={showPwd ? "text" : "password"}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Cualquier texto"
                 required
                 className="w-full rounded-xl border border-border bg-card px-4 py-3 pr-11 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
               />
@@ -96,7 +101,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          ¿No tenés cuenta?{" "}
+          No tenes cuenta?{" "}
           <Link href="/auth/registro" className="font-semibold text-primary">Registrate</Link>
         </p>
       </div>

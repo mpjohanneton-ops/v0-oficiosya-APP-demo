@@ -4,28 +4,29 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Eye, EyeOff, User, Wrench } from "lucide-react"
-import { createClient } from "@/lib/supabase/client"
+import { useAuth } from "@/lib/auth-context"
 
 const OFICIOS = [
   "Plomero", "Electricista", "Pintor", "Gasista", "Cerrajero",
-  "Albañil", "Carpintero", "Mecánico", "Técnico PC", "Fotógrafo", "Otro",
+  "Albanil", "Carpintero", "Mecanico", "Tecnico PC", "Fotografo", "Otro",
 ]
 
 const PLANES = [
-  { id: "starter", nombre: "Starter", precio: "$7.900/mes", desc: "Perfil básico, aparecer en búsquedas" },
-  { id: "verificado", nombre: "Verificado", precio: "$11.900/mes", desc: "Badge verificado, más visibilidad" },
-  { id: "pro", nombre: "Pro", precio: "$17.900/mes", desc: "Primero en resultados, todas las funciones" },
+  { id: "starter" as const, nombre: "Starter", precio: "$7.900/mes", desc: "Perfil basico, aparecer en busquedas" },
+  { id: "verificado" as const, nombre: "Verificado", precio: "$11.900/mes", desc: "Badge verificado, mas visibilidad" },
+  { id: "pro" as const, nombre: "Pro", precio: "$17.900/mes", desc: "Primero en resultados, todas las funciones" },
 ]
 
 export default function RegistroPage() {
   const router = useRouter()
+  const { register } = useAuth()
   const [tipo, setTipo] = useState<"cliente" | "profesional">("cliente")
   const [showPwd, setShowPwd] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [form, setForm] = useState({
     nombre: "", email: "", password: "",
-    oficio: "", zona: "", plan: "starter",
+    oficio: "", zona: "", plan: "starter" as const,
   })
 
   const update = (field: string, value: string) =>
@@ -35,34 +36,25 @@ export default function RegistroPage() {
     e.preventDefault()
     setError("")
     setLoading(true)
-    try {
-      const supabase = createClient()
-      const { error } = await supabase.auth.signUp({
-        email: form.email,
-        password: form.password,
-        options: {
-          data: {
-            full_name: form.nombre,
-            role: tipo,
-            oficio: form.oficio,
-            zona: form.zona,
-            plan: form.plan,
-          }
-        }
-      })
-      if (error) {
-        setError(error.message === "User already registered"
-          ? "Ya existe una cuenta con ese email"
-          : error.message)
+    const result = await register({
+      nombre: form.nombre,
+      email: form.email,
+      password: form.password,
+      role: tipo,
+      oficio: form.oficio,
+      zona: form.zona,
+      plan: form.plan as "starter" | "verificado" | "pro",
+    })
+    if (!result.ok) {
+      setError(result.error || "Error al crear cuenta")
+    } else {
+      if (tipo === "profesional") {
+        router.push("/profesional/dashboard")
       } else {
         router.push("/")
-        router.refresh()
       }
-    } catch {
-      setError("Error de conexión. Verificá las variables de entorno en Vercel.")
-    } finally {
-      setLoading(false)
     }
+    setLoading(false)
   }
 
   return (
@@ -79,10 +71,9 @@ export default function RegistroPage() {
       <div className="flex-1 px-4 pb-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-foreground">Crear cuenta</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Elegí cómo querés usar OficiosYa</p>
+          <p className="mt-1 text-sm text-muted-foreground">Elegi como queres usar OficiosYa</p>
         </div>
 
-        {/* Tipo de usuario */}
         <div className="mb-6 grid grid-cols-2 gap-3">
           <button
             onClick={() => setTipo("cliente")}
@@ -106,7 +97,7 @@ export default function RegistroPage() {
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Nombre completo</label>
             <input type="text" value={form.nombre} onChange={e => update("nombre", e.target.value)}
-              placeholder="Juan Pérez" required
+              placeholder="Juan Perez" required
               className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
           </div>
 
@@ -118,11 +109,11 @@ export default function RegistroPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Contraseña</label>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Contrasena</label>
             <div className="relative">
               <input type={showPwd ? "text" : "password"} value={form.password}
                 onChange={e => update("password", e.target.value)}
-                placeholder="Mínimo 6 caracteres" required minLength={6}
+                placeholder="Minimo 6 caracteres" required minLength={6}
                 className="w-full rounded-xl border border-border bg-card px-4 py-3 pr-11 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
               <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                 {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -136,7 +127,7 @@ export default function RegistroPage() {
                 <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Oficio / especialidad</label>
                 <select value={form.oficio} onChange={e => update("oficio", e.target.value)} required
                   className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none focus:border-primary">
-                  <option value="">Seleccioná tu oficio</option>
+                  <option value="">Selecciona tu oficio</option>
                   {OFICIOS.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
@@ -180,8 +171,8 @@ export default function RegistroPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          ¿Ya tenés cuenta?{" "}
-          <Link href="/auth/login" className="font-semibold text-primary">Iniciar sesión</Link>
+          Ya tenes cuenta?{" "}
+          <Link href="/auth/login" className="font-semibold text-primary">Iniciar sesion</Link>
         </p>
       </div>
     </div>

@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { AlertTriangle, Star, ChevronRight, Zap, Shield, Clock } from "lucide-react"
+import { AlertTriangle, Star, ChevronRight, Zap, Shield, Clock, LogIn } from "lucide-react"
 import { formatPrice } from "@/lib/utils"
+import { useAuth } from "@/lib/auth-context"
 
 const CATEGORIAS = [
   { emoji: "🔧", label: "Plomero", href: "/buscar?oficio=Plomero" },
@@ -22,11 +23,24 @@ const PROS = [
 ]
 
 export default function HomePage() {
+  const { user } = useAuth()
   return (
     <div className="min-h-screen bg-background px-4 py-5">
       <div className="mb-6">
-        <p className="text-sm text-muted-foreground">¡Buen día! 👋</p>
-        <h1 className="text-2xl font-bold text-foreground">¿Qué necesitás hoy?</h1>
+        {user ? (
+          <>
+            <p className="text-sm text-muted-foreground">Hola, {user.full_name.split(" ")[0]}!</p>
+            <h1 className="text-2xl font-bold text-foreground">Que necesitas hoy?</h1>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">Bienvenido a OficiosYa</p>
+            <h1 className="text-2xl font-bold text-foreground">Que necesitas hoy?</h1>
+            <Link href="/auth/login" className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground">
+              <LogIn className="h-3.5 w-3.5" /> Ingresa o registrate
+            </Link>
+          </>
+        )}
       </div>
 
       <Link href="/urgencias" className="mb-6 flex items-center gap-3 rounded-2xl bg-red-500/10 border border-red-500/20 p-4">
