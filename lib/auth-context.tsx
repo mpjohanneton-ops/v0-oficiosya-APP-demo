@@ -183,6 +183,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     storeUsers(users)
   }
 
+  /* Prevent hydration mismatch: render children only after client has loaded session.
+     During SSR / first client render, show a minimal loading shell so server and client match. */
+  if (loading) {
+    return (
+      <AuthContext.Provider value={{ user: null, loading: true, login, register, logout, updateUser }}>
+        {children}
+      </AuthContext.Provider>
+    )
+  }
+
   return (
     <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser }}>
       {children}
