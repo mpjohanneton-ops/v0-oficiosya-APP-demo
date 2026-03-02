@@ -17,6 +17,11 @@ const INIT: Msg[] = [
   { id:"4", sender:"pro", type:"quote", content:"", time:"10:20", quote:{ monto:8500, desc:"Reparación de pérdida + mano de obra + materiales básicos incluidos", estado:"pendiente" } },
 ]
 
+function nowTime() {
+  const d = new Date()
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`
+}
+
 export default function ChatDetail() {
   const [msgs, setMsgs] = useState<Msg[]>(INIT)
   const [input, setInput] = useState("")
@@ -29,13 +34,13 @@ export default function ChatDetail() {
 
   const send = () => {
     if (!input.trim()) return
-    setMsgs(p => [...p, { id:Date.now().toString(), sender:"me", type:"text", content:input, time:new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}) }])
+    setMsgs(p => [...p, { id:Date.now().toString(), sender:"me", type:"text", content:input, time:nowTime() }])
     setInput("")
   }
 
   const acceptQuote = (id: string) => {
     setMsgs(p => p.map(m => m.id===id&&m.quote ? {...m, quote:{...m.quote, estado:"aceptado"}} : m))
-    setMsgs(p => [...p, { id:Date.now().toString(), sender:"me", type:"system", content:"✅ Presupuesto aceptado. Acordá la fecha.", time:new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}) }])
+    setMsgs(p => [...p, { id:Date.now().toString(), sender:"me", type:"system", content:"Presupuesto aceptado. Acorda la fecha.", time:nowTime() }])
     setTimeout(() => setShowDate(true), 400)
   }
 
@@ -45,7 +50,7 @@ export default function ChatDetail() {
 
   const confirmDate = () => {
     if (!date||!time) return
-    setMsgs(p => [...p, { id:Date.now().toString(), sender:"me", type:"system", content:`📅 Trabajo agendado para el ${date} a las ${time}`, time:new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}) }])
+    setMsgs(p => [...p, { id:Date.now().toString(), sender:"me", type:"system", content:`Trabajo agendado para el ${date} a las ${time}`, time:nowTime() }])
     setShowDate(false)
   }
 

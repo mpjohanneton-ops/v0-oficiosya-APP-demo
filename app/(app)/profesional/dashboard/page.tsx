@@ -201,7 +201,7 @@ export default function ProfesionalDashboard() {
             <Link href="/chat" className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary/10 border border-primary/20 py-3 text-xs font-semibold text-primary">
               <MessageCircle className="h-4 w-4" /> Ver chats
             </Link>
-            <button onClick={handleLogout} className="flex items-center justify-center gap-2 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-xs font-semibold text-red-400">
+            <button onClick={() => { logout(); router.push("/") }} className="flex items-center justify-center gap-2 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-xs font-semibold text-red-400">
               <LogOut className="h-4 w-4" />
             </button>
           </div>
